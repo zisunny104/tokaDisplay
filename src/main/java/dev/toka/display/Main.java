@@ -277,6 +277,13 @@ public final class Main extends PluginBase implements Listener {
         return instance;
     }
     /** Whether the base information at the top is made here (online count, time, name tag); false leaves it to whoever sends it. */
+    /** The saved broadcasts in order, one line each, for plugins that show them elsewhere. */
+    public static List<String> broadcasts(){
+        if(!ready()||service().announcements==null)return List.of();
+        var texts=new ArrayList<String>();
+        for(var row:service().announcements.rows("broadcast"))texts.add(AnnouncementService.oneLine(row.getAsJsonObject().get("text").getAsString()));
+        return List.copyOf(texts);
+    }
     public static boolean baselineActive(){return ready()&&instance.getConfig().getBoolean("baseline.enabled",true);}
     private static final String[] CIRCLED={"⓪","①","②","③","④","⑤","⑥","⑦","⑧","⑨"};
     /** The clock, 24 hours with zero padding, its digits drawn as circled numbers. */
