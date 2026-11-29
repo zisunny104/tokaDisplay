@@ -1,0 +1,127 @@
+# tokaDisplay English language file (en-US). Keys, arguments and colours match zh-TW.yml.
+cmd:
+  display:
+    usage: "§7/display reload | list [player] | unpin <player or *> <message id or number> | clear <player or *> | testbar [colour] [fill] | motd|broadcast ... | help"
+    unpin:
+      usage: "§7Usage: /display unpin <player or *> <message id or number>"
+    clear:
+      usage: "§7Usage: /display clear <player or *>"
+    announce:
+      usage: "§7/display motd|broadcast list|add <text>|set <ID> <text>|remove <ID>"
+
+help:
+  head: "§6=== §f§ltokaDisplay help§r §6page §a${0}§6/§a${1}§6, /display help <page> ==="
+  display:
+    - "§6=== §f§ltokaDisplay help§r §6==="
+    - "§e/display §7- §bAdmins open the announcement window in game; the console shows status and usage"
+    - "§e/display reload §7- §bRead settings and language again (needs tokaDisplay.admin)"
+    - "§e/display help §7- §bShow this help"
+    - "§e/display list [player] §7- §bList pinned and one-time messages (all players if none is given)"
+    - "§e/display unpin <player or *> <message id or number> §7- §bRemove a message; * means every player"
+    - "§e/display clear <player or *> §7- §bClear pinned and one-time messages"
+    - "§e/display testbar [colour] [fill] §7- §bShow a 10 second test on your boss bar; colour optional (fill 0 to 100)"
+    - "§e/display motd list §7- §bList all MOTDs"
+    - "§e/display motd add <text> §7- §bAdd a MOTD"
+    - "§e/display motd set <ID> <text> §7- §bChange a MOTD"
+    - "§e/display motd remove <ID> §7- §bDelete a MOTD"
+    - "§e/display broadcast list|add|set|remove ... §7- §bBroadcasts are used the same way as motd"
+    - "§7motd is the title in the server list, rotated in turn; broadcast is a one-time message in the top message area, also rotated"
+    - "§7Permissions: §atokaDisplay.admin §7manages messages and reload; §atokaDisplay.motd.manage §7and §atokaDisplay.broadcast.manage §7manage announcements; §atokaDisplay.use §7views status"
+
+msg:
+  display:
+    status: "§btokaDisplay: ready; players being shown §a${0}"
+    list:
+      row: "§a${0} §7#§a${1} §b${2} id=§a${3} §bpriority=§a${4} ${5} §7${6}"
+      total: "§b§a${0} §bmessages (without basic info)"
+    unpinned: "§aRemoved message ${1} from ${0} players"
+    cleared: "§aCleared pinned and one-time messages of ${0} players"
+    reloaded: "§aSettings and language reloaded"
+    testbar:
+      text: "§eBoss bar test: ${0} ${1}%"
+      started: "§aTest boss bar shown for 10 seconds"
+  announce:
+    added: "§aAdded ${0} #${1}: §r${2}"
+    changed: "§aChanged ${0} #${1}: §r${2}"
+    removed: "§aRemoved ${0} #${1}: §r${2}"
+    failed: "§cNot completed (${0})"
+
+ui:
+  close: "§cClose"
+  back: "Back"
+  search: "Search"
+  searchLabel: "Keyword or number"
+  searchHint: "Leave empty to show all"
+  add: "Add"
+  prev: "Previous"
+  next: "Next"
+  entry: "#${0} ${1}"
+  kind:
+    motd: "MOTD"
+    broadcast: "Broadcast"
+  menu:
+    title: "Announcements"
+    motd: "MOTD (${0})"
+    broadcast: "Broadcasts (${0})"
+  list:
+    title: "${0} ${1}/${2}"
+    body: "§a${0}§r entries"
+    bodyQuery: "§a${0}§r of §a${1}§r match '${2}'"
+  textLabel: "Text"
+  textHint: "Type \\n for a new line"
+  edit:
+    title: "${0} #${1}"
+    delete: "Delete this"
+  delete:
+    title: "Confirm delete"
+    body: "Delete ${0} #${1}?"
+    "yes": "Delete"
+    "no": "§cCancel"
+  sidebar:
+    position: "§3[Pos]${0}:${1}:${2}§r"
+    bearing: "§3[Facing]${0}§r"
+    directions:
+      - "South"
+      - "Southwest"
+      - "West"
+      - "Northwest"
+      - "North"
+      - "Northeast"
+      - "East"
+      - "Southeast"
+    item: "§a[Item]${0}:${1} §7${2}§r"
+    itemHead: "§a[Item]${0}:${1}§r"
+    itemName: "§7${0}§r"
+    tps: "${0}⧯${1}§r"
+    ping: "${0}⧯${1}§r"
+
+err:
+  playerNotFound: "§cPlayer ${0} not found (full name, must be online)"
+  playerOnly: "§cThis can only be used in game"
+  fillRange: "§cFill must be a number from 0 to 100"
+  noManagePermission: "§cYou do not have this management permission"
+  announceFailed: "§cNot completed (${0}):"
+  emptyText: "§cThe text cannot be empty"
+  broadcastTooLong: "§cThe broadcast is too long (${0} characters / ${1} bytes, limit ${2} / ${3}); please shorten it"
+
+log:
+  motdLoaded: "§bLoaded §a${0} §bMOTDs"
+  broadcastLoaded: "§bLoaded §a${0} §bbroadcasts"
+  badDefaultColor: "§edefault-color is not a usable colour; using white"
+  badBarColor: "§eUnknown boss bar colour '${0}', using the default; available: ${1}"
+  announceFailed: "§ePublishing an announcement failed: ${0}"
+  playerPaused: "§ePlayer display paused: ${0}"
+  announceSaveFailed: "§eSaving announcements failed: ${0}"
+  storageDrainTimeout: "§eSaving announcements timed out; writes are still unfinished"
+  sectionFailed: "§eSidebar section ${0} threw an error; skipped this round"
+  tagPartFailed: "§eName tag part ${0} threw an error; skipped"
+  sidebarTooLong: "§eThe sidebar is over 15 lines; the extra lines are skipped"
+  storageCloseFailed: "§eClosing announcement storage failed"
+  storageOpenFailed: "§cCannot open announcement storage; the data was left as it is"
+
+status:
+  defaultColor: "default colour"
+  pinned: "pinned"
+  once: "once"
+  forever: "§bpermanent"
+  remaining: "§a${0} §bs left"
