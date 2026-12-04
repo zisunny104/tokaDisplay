@@ -37,6 +37,7 @@ msg:
     unpinned: "§aRemoved message ${1} from ${0} players"
     cleared: "§aCleared pinned and one-time messages of ${0} players"
     reloaded: "§aSettings and language reloaded"
+    resynced: "§aSent the top bar and sidebar again to ${0} players"
     testbar:
       text: "§eBoss bar test: ${0} ${1}%"
       started: "§aTest boss bar shown for 10 seconds"

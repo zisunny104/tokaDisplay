@@ -67,6 +67,11 @@ public final class Main extends PluginBase implements Listener {
         suggest("display",
                 new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"help"}), CommandParameter.newType("頁", true, CommandParamType.INT)},
                 new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"reload"})},
+                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"})},
+                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newType("玩家", CommandParamType.TARGET)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newType("玩家", CommandParamType.TARGET), CommandParameter.newType("範圍", true, CommandParamType.INT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newEnum("玩家", new String[]{"*"}), CommandParameter.newType("範圍", true, CommandParamType.INT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newEnum("玩家", new String[]{"*"})},
                 new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"list"})},
                 new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"list"}), CommandParameter.newType("玩家", true, CommandParamType.TARGET)},
                 new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"unpin"}), CommandParameter.newType("玩家", CommandParamType.TARGET), CommandParameter.newType("訊息ID或編號", CommandParamType.STRING)},
@@ -89,6 +94,8 @@ public final class Main extends PluginBase implements Listener {
         registerBuiltins();
         purgeLeftovers();
         startTasks();
+        // players who stayed on across a reload: send the bar and the sidebar again once the first compose has built their state
+        for(Player stayed:getServer().getOnlinePlayers().values())getServer().getScheduler().scheduleDelayedTask(this,()->resync(stayed),40);
     }
 
     /** Reads everything that is derived from config.yml; new players get the new layout settings, players already shown keep theirs until their state is rebuilt. */
@@ -126,16 +133,86 @@ public final class Main extends PluginBase implements Listener {
      * (objective ids are numbered by the core, so the recent ones are removed). Everything is sent again by the next render.
      */
     private void purgeLeftovers(){
-        int count=-1;
-        try{var field=Scoreboard.class.getDeclaredField("SCOREBOARD_COUNT");field.setAccessible(true);count=((java.util.concurrent.atomic.AtomicInteger)field.get(null)).get();}
-        catch(ReflectiveOperationException|RuntimeException|LinkageError unknown){/* only the boss bars are cleared */}
         for(Player player:getServer().getOnlinePlayers().values()){
             if(!player.isOnline())continue;
             try{for(Long id:new ArrayList<>(player.getDummyBossBars().keySet()))player.removeBossBar(id);}catch(RuntimeException|LinkageError ignored){}
-            for(int id=Math.max(0,count-64);id<count;id++){
-                var packet=new cn.nukkit.network.protocol.RemoveObjectivePacket();packet.objectiveId=String.valueOf(id);
-                try{player.dataPacket(packet);}catch(RuntimeException|LinkageError ignored){}
+            sweep(player);
+            wideSweep(player);
+            getLogger().info("purge "+player.getName()+": boss bars "+Math.max(1,cn.nukkit.entity.Entity.entityCount-2048)+".."+cn.nukkit.entity.Entity.entityCount+" hidden, objectives last 2048 removed");
+        }
+    }
+    /**
+     * An earlier instance that did not write down what it sent (before 0.5.24) is found by the core's counters: boss bars take their
+     * ids from the entity counter and objectives from the scoreboard counter, both only grow. Hiding a boss bar id that is no bar does
+     * nothing, so the last 2048 of each are hidden; entities themselves are never removed by guess.
+     */
+    private static final int WIDE_RANGE=200_000,WIDE_BATCH=2_000;
+    private void wideSweep(Player player){wideSweep(player,WIDE_RANGE);}
+    /**
+     * Hides boss bar ids from (counter - range) to the counter, a batch each tick so the network is not flooded, and removes the
+     * last objectives of the scoreboard counter. Every step is written to the console, so what was sent can be read afterwards.
+     */
+    private void wideSweep(Player player,int range){
+        long top=cn.nukkit.entity.Entity.entityCount,from=Math.max(1,top-range);
+        var known=new ArrayList<>(player.getDummyBossBars().keySet());
+        getLogger().info("sweep "+player.getName()+": entity counter "+top+", hide "+from+".."+top+" in batches of "+WIDE_BATCH+", known bars "+known+", trail "+trail().get(player.getUniqueId()));
+        long[] next={from};
+        getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){
+            @Override public void onRun(int tick){
+                if(!player.isOnline()){cancel();return;}
+                long end=Math.min(top,next[0]+WIDE_BATCH-1);
+                for(long id=next[0];id<=end;id++){
+                    var hide=new cn.nukkit.network.protocol.BossEventPacket();hide.bossEid=id;hide.type=cn.nukkit.network.protocol.BossEventPacket.TYPE_HIDE;
+                    try{player.dataPacket(hide);}catch(RuntimeException|LinkageError ignored){}
+                }
+                next[0]=end+1;
+                if(next[0]>top){cancel();getLogger().info("sweep "+player.getName()+": hidden "+from+".."+top+" done");}
             }
+        },1);
+        int count=-1;
+        try{var field=Scoreboard.class.getDeclaredField("SCOREBOARD_COUNT");field.setAccessible(true);count=((java.util.concurrent.atomic.AtomicInteger)field.get(null)).get();}
+        catch(ReflectiveOperationException|RuntimeException|LinkageError unknown){return;}
+        // every objective the core ever numbered: removing an objective takes all of its entries with it
+        final int last=count;int[] nextObjective={Math.max(0,count-Math.max(range,2048))};
+        getLogger().info("sweep "+player.getName()+": objectives "+nextObjective[0]+".."+(last-1));
+        getServer().getScheduler().scheduleRepeatingTask(this,new cn.nukkit.scheduler.Task(){
+            @Override public void onRun(int tick){
+                if(!player.isOnline()){cancel();return;}
+                int end=Math.min(last-1,nextObjective[0]+WIDE_BATCH-1);
+                for(int id=nextObjective[0];id<=end;id++){
+                    var packet=new cn.nukkit.network.protocol.RemoveObjectivePacket();packet.objectiveId=String.valueOf(id);
+                    try{player.dataPacket(packet);}catch(RuntimeException|LinkageError ignored){}
+                }
+                nextObjective[0]=end+1;
+                if(nextObjective[0]>=last){cancel();
+                    // the sidebar is sent again from scratch once the old objectives are gone
+                    resyncLater(player);
+                }
+            }
+        },1);
+    }
+    /** What was sent to each player is written in a map held by the JVM itself (only JDK types), so the next instance after a reload still finds it. */
+    @SuppressWarnings("unchecked")
+    private static Map<UUID,Set<String>> trail(){return (Map<UUID,Set<String>>)System.getProperties().computeIfAbsent("tokaDisplay.trail",k->new java.util.concurrent.ConcurrentHashMap<UUID,Set<String>>());}
+    private static void remember(Player player,String entry){trail().computeIfAbsent(player.getUniqueId(),k->java.util.concurrent.ConcurrentHashMap.newKeySet()).add(entry);}
+    private static void rememberBoard(Player player,Scoreboard board){
+        try{var field=Scoreboard.class.getDeclaredField("objectiveId");field.setAccessible(true);remember(player,"o:"+field.get(board));}
+        catch(ReflectiveOperationException|RuntimeException|LinkageError unknown){/* the board is still hidden through hideFor */}
+    }
+    /** Takes away exactly the boss bars and objectives this plugin sent to the player, including those of an instance that is gone. */
+    private static void sweep(Player player){
+        Set<String> sent=trail().remove(player.getUniqueId());
+        if(sent==null)return;
+        for(String entry:sent){
+            try{
+                if(entry.startsWith("b:")){
+                    long id=Long.parseLong(entry.substring(2));
+                    var hide=new cn.nukkit.network.protocol.BossEventPacket();hide.bossEid=id;hide.type=cn.nukkit.network.protocol.BossEventPacket.TYPE_HIDE;player.dataPacket(hide);
+                    var gone=new cn.nukkit.network.protocol.RemoveEntityPacket();gone.eid=id;player.dataPacket(gone);
+                }else if(entry.startsWith("o:")){
+                    var packet=new cn.nukkit.network.protocol.RemoveObjectivePacket();packet.objectiveId=entry.substring(2);player.dataPacket(packet);
+                }
+            }catch(RuntimeException|LinkageError ignored){}
         }
     }
     private void startTasks(){
@@ -423,7 +500,9 @@ public final class Main extends PluginBase implements Listener {
                 else {
                     Layout.Frame frame=state.layout.frame(now);
                     if(state.bossId==null||!player.getDummyBossBars().containsKey(state.bossId)){
-                        state.boss=new DummyBossBar.Builder(player).text(frame.text()).length(frame.bar().fill()).build();state.bossId=player.createBossBar(state.boss);
+                        // The core forgot the old bar but the client may still show it: hide it by id first, or two bars stay
+                        if(state.bossId!=null){var hide=new cn.nukkit.network.protocol.BossEventPacket();hide.bossEid=state.bossId;hide.type=cn.nukkit.network.protocol.BossEventPacket.TYPE_HIDE;player.dataPacket(hide);}
+                        state.boss=new DummyBossBar.Builder(player).text(frame.text()).length(frame.bar().fill()).build();state.bossId=player.createBossBar(state.boss);remember(player,"b:"+state.bossId);getLogger().info("bar "+player.getName()+" created id "+state.bossId+" (entity counter "+cn.nukkit.entity.Entity.entityCount+")");
                         state.shownText=frame.text();state.shownFill=frame.bar().fill();state.shownColor=null;
                     }else{
                         if(!frame.text().equals(state.shownText)){state.boss.setText(frame.text());state.shownText=frame.text();}
@@ -439,12 +518,8 @@ public final class Main extends PluginBase implements Listener {
                 if(!Objects.equals(sidebar,state.shown)){
                     if(sidebar==null){if(state.board!=null)state.board.hideFor(player);state.board=null;state.shown=null;}
                     else {
-                        boolean fresh=state.board==null||state.shown==null||!state.shown.title().equals(sidebar.title());
-                        if(fresh){if(state.board!=null)state.board.hideFor(player);state.board=new Scoreboard(sidebar.title(),Scoreboard.SortOrder.ASCENDING,Scoreboard.DisplaySlot.SIDEBAR);}
-                        state.board.holdUpdates();
-                        for(String old:new ArrayList<>(state.board.getScores().keySet()))if(!sidebar.lines().contains(old))state.board.removeScore(old);
-                        for(int i=0;i<sidebar.lines().size();i++)state.board.setScore(sidebar.lines().get(i),sidebar.scores().get(i));
-                        state.board.unholdUpdates();if(fresh)state.board.showTo(player);state.shown=sidebar;
+                        Scoreboard before=state.board;state.board=SidebarBoard.apply(player,state.board,state.shown,sidebar);if(state.board!=before)rememberBoard(player,state.board);
+                        state.shown=sidebar;
                     }
                 }
                 if(state.layout.isEmpty(now)&&state.sidebars.empty()&&state.composed==null){clear(player,state);players.remove(player);}
@@ -456,7 +531,7 @@ public final class Main extends PluginBase implements Listener {
     private void resync(Player player){
         State state=players.get(player);
         if(state==null||!player.isOnline())return;
-        clear(player,state);
+        clear(player,state);sweep(player);
         state.bossId=null;state.boss=null;state.shownText=null;state.shownColor=null;state.reshownAt=0;
         state.board=null;state.shown=null;
     }
@@ -464,7 +539,7 @@ public final class Main extends PluginBase implements Listener {
     @EventHandler public void initialized(PlayerLocallyInitializedEvent event){resyncLater(event.getPlayer());}
     @EventHandler public void respawn(PlayerRespawnEvent event){resyncLater(event.getPlayer());}
     @EventHandler public void quit(PlayerQuitEvent event){State state=players.remove(event.getPlayer());if(state!=null)clear(event.getPlayer(),state);}
-    public void onDisable(){if(announcements!=null)try{announcements.close();}catch(Exception error){getLogger().warning(messages.text("log.storageCloseFailed"));}if(instance==this)instance=null;for(var entry:players.entrySet()){clear(entry.getKey(),entry.getValue());entry.getKey().setNameTag(entry.getKey().getName());}players.clear();}
+    public void onDisable(){if(announcements!=null)try{announcements.close();}catch(Exception error){getLogger().warning(messages.text("log.storageCloseFailed"));}if(instance==this)instance=null;for(var entry:players.entrySet()){clear(entry.getKey(),entry.getValue());entry.getKey().setNameTag(entry.getKey().getName());}players.clear();for(Player online:getServer().getOnlinePlayers().values())sweep(online);}
     /**
      * The pinned messages and the messages sent once of a player, in the order they are shown, as a JSON array of
      * {position, kind, id, priority, seconds, text}. The base information is not listed.
@@ -558,6 +633,13 @@ public final class Main extends PluginBase implements Listener {
                 sender.sendMessage(messages.text("msg.display.cleared",cleared));
             }
             case "help"->helpPage(sender,args.length>1?args[1]:"");
+            case "resync"->{
+                List<Player> list=args.length<2||"*".equals(args[1])?new ArrayList<>(getServer().getOnlinePlayers().values()):targets(sender,args[1]);
+                int range=WIDE_RANGE;
+                if(args.length>=3)try{range=Math.max(1,Math.min(5_000_000,Integer.parseInt(args[2])));}catch(NumberFormatException bad){sender.sendMessage(messages.text("cmd.display.usage"));return true;}
+                for(Player player:list){wideSweep(player,range);if(!players.containsKey(player)){sweep(player);continue;}resync(player);}
+                sender.sendMessage(messages.text("msg.display.resynced",list.size()));
+            }
             case "reload"->{reloadSettings();sender.sendMessage(messages.text("msg.display.reloaded"));}
             case ""->{
                 if(sender instanceof Player self)menu.open(self);
