@@ -12,7 +12,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
- * Regression for 0.5.28 (frozen sidebar): a new board for every changed line text made the core number the lines 1..n again,
+ * Regression for a frozen sidebar: a new board for every changed line text made the core number the lines 1..n again,
  * and the client keeps the text it first bound to an id. The packets a client would get are recorded and checked.
  */
 public class SidebarUpdateTest {
@@ -42,7 +42,7 @@ public class SidebarUpdateTest {
         return map;
     }
 
-    /** What 0.5.28 did: a new board whenever a text changed. The same id is told two texts. */
+    /** The faulty way: a new board whenever a text changed. The same id is told two texts. */
     @Test public void newBoardPerChangeReusesIdsForOtherTexts() throws Exception {
         var p = player();
         Main.Sidebar a = bar("北方", 20), b = bar("南方", 20);

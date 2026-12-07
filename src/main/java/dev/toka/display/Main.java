@@ -142,7 +142,7 @@ public final class Main extends PluginBase implements Listener {
         }
     }
     /**
-     * An earlier instance that did not write down what it sent (before 0.5.24) is found by the core's counters: boss bars take their
+     * An earlier instance that did not write down what it sent is found by the core's counters: boss bars take their
      * ids from the entity counter and objectives from the scoreboard counter, both only grow. Hiding a boss bar id that is no bar does
      * nothing, so the last 2048 of each are hidden; entities themselves are never removed by guess.
      */
