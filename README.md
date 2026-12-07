@@ -2,6 +2,8 @@
 
 畫面顯示服務：管理血條 BossBar、固定與單次訊息、側邊記分板、MOTD 輪播與廣播公告。
 
+[English](#english)
+
 ## 主要功能
 
 - **血條**：顯示在畫面頂部，支援七種顏色與自訂顏色別名。
@@ -9,7 +11,7 @@
 - **側邊記分板**：依版面設定組合各插件的區段；插件直接送出的記分板優先顯示，多份直接送出的內容再依優先序選取。
 - **MOTD 與廣播**：伺服器名稱輪播與定時廣播，由管理員用指令增修，不必改檔。
 
-畫面由上到下是這樣：
+畫面配置（由上到下）：
 
 ```
         [線上]12  21:30  玩家名稱     第一行：基本資訊（置中，只有擁有者能改）
@@ -69,7 +71,7 @@ sidebar:
 | `colors` | cooldown: red、ready: green、notice: yellow | 顏色別名 |
 | `messages.flash-seconds` | `15` | 單次訊息預設停留秒數 |
 | `messages.max-flash-lines`、`messages.max-pinned` | `4`、`8` | 單次訊息同時行數／每人固定訊息上限 |
-| `messages.pinned-max-seconds` | `0` | 固定訊息最長停留秒數，`0` 不限；擔心訊息被忘記關掉可設如 `21600` |
+| `messages.pinned-max-seconds` | `0` | 固定訊息最長停留秒數，`0` 不限；需要自動清除時可設如 `21600` |
 | `messages.flash-prefix`、`messages.pinned-prefix` | `§f- `、`§f= ` | 單次／固定訊息的開頭，可用色碼 |
 | `messages.trim-blank-lines` | `true` | 清掉空白行，血條下方不留空位 |
 | `messages.bar-gap-lines` | `1` | 第一行下方有內容時，為血條預留的行數 |
@@ -97,5 +99,67 @@ sidebar:
 ## 疑難排解
 
 - **畫面沒有血條或記分板？** 確認 `bossbar.enabled`、`sidebar.enabled` 為 `true`。
-- **MOTD 與廣播沒有動靜？** 確認 `announcements.enabled` 為 `true`，並用 `/display broadcast list` 看有沒有內容。
+- **MOTD 與廣播沒有出現？** 確認 `announcements.enabled` 為 `true`，並用 `/display broadcast list` 確認已有內容。
 - **某則固定訊息一直留著？** 用 `/display list` 找到後以 `/display unpin` 移除。
+
+## 依賴
+
+### 必要
+
+| 項目 | 用途 |
+| --- | --- |
+| Nukkit | 伺服器核心 |
+
+### 選用
+
+| 項目 | 用途 |
+| --- | --- |
+| tokaAnchor | 判斷玩家是否閒置 |
+
+jar 內已包含，不需另外安裝：tokaStorage（GPL-3.0）、tokaI18n（GPL-3.0）、Gson（Apache-2.0）、SnakeYAML（Apache-2.0）、SQLite JDBC（Apache-2.0）、SLF4J（MIT）。
+
+Java 版本見 `pom.xml`。建置：`build.ps1`。
+
+## 授權
+
+以 [GNU General Public License v3.0](LICENSE) 授權。
+
+Copyright © zisunny104 與貢獻者。
+
+---
+
+# English
+
+Shared screen display service for Nukkit: boss bar, pinned and temporary messages, sidebar scoreboard, MOTD rotation and broadcasts. Messages from several plugins stack by priority.
+
+Set `language: en-US` in `config.yml` for English in-game text.
+
+| Command | Purpose | Permission |
+|---|---|---|
+| `/display list [player]` | List messages | `tokaDisplay.admin` |
+| `/display unpin <player\|*> <id>`, `clear <player\|*>` | Remove messages | `tokaDisplay.admin` |
+| `/display testbar [color] [fill]` | Test the boss bar | `tokaDisplay.admin` |
+| `/display motd list\|add\|set\|remove` | Manage MOTD | `tokaDisplay.motd.manage` |
+| `/display broadcast list\|add\|set\|remove` | Manage broadcasts | `tokaDisplay.broadcast.manage` |
+
+Plugins call the static methods of `dev.toka.display.Main` on the main thread after `Main.ready()`: `flash`, `pin`, `unpin`, `sidebar`, `registerSection`. See the Chinese section for parameters and configuration keys.
+
+## Dependencies
+
+**Required**
+
+| Item | Used for |
+|---|---|
+| Nukkit | Server core |
+
+**Optional**
+
+| Item | Used for |
+|---|---|
+| tokaAnchor | Idle detection |
+
+Bundled libraries are listed in the Chinese section above. Java version: see `pom.xml`. Build: `build.ps1`.
+
+## License
+
+[GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
