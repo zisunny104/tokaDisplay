@@ -35,7 +35,7 @@ public final class AnnouncementService implements AutoCloseable {
     public String list(String kind){return store.list(kind).toString();}
     /**
      * The most a broadcast may be, in characters with the color codes and in UTF-8 bytes: with the first line of the boss bar and a pinned
-     * line it has to stay under what the client takes, 246 characters or 411 bytes, so that nothing has to be cut when it is shown.
+     * line it has to stay under what the client takes, 256 characters, so that nothing has to be cut when it is shown.
      */
     static final int MAX_BROADCAST_CHARS=100,MAX_BROADCAST_BYTES=200;
     /** A broadcast is one line: the line breaks, typed as \n or in the old saved ones, become one space. */

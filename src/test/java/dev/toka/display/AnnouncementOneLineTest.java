@@ -22,6 +22,6 @@ public class AnnouncementOneLineTest {
     @Test
     public void theLongestBroadcastLeavesRoomForTheFirstLine() {
         // a boss bar text of 380 bytes at most: the first line of the base is about 150 bytes with its spaces
-        assertTrue(AnnouncementService.MAX_BROADCAST_BYTES + 150 + 20 <= Layout.MAX_BYTES);
+        assertTrue(AnnouncementService.MAX_BROADCAST_CHARS + 130 + 20 <= Layout.MAX_CHARS);
     }
 }

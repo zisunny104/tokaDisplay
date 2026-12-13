@@ -211,7 +211,7 @@ public class LayoutTest {
     }
 
     private static boolean withinTheLimits(String text) {
-        return text.length() <= Layout.MAX_CHARS && text.getBytes(java.nio.charset.StandardCharsets.UTF_8).length <= Layout.MAX_BYTES;
+        return text.length() <= Layout.MAX_CHARS;
     }
 
     @Test
@@ -292,6 +292,12 @@ public class LayoutTest {
     public void aShortTextIsNotChanged() {
         assertEquals("short", Layout.limit("short"));
         assertFalse(Layout.tooLong("§a" + "字".repeat(100)));
+    }
+
+    @Test
+    public void theLimitCountsCharactersNotBytes() {
+        assertEquals("字".repeat(256), Layout.limit("字".repeat(256)));
+        assertEquals("字".repeat(255) + "…", Layout.limit("字".repeat(257)));
     }
 
     @Test

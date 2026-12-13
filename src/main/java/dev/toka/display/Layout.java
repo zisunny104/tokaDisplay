@@ -1,6 +1,5 @@
 package dev.toka.display;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -314,14 +313,13 @@ public final class Layout {
     }
 
     /**
-     * The longest text the client accepts in a boss bar: from 412 bytes or 258 characters on it leaves the game with a bad packet
-     * error, and 411 bytes of 246 characters were still taken, so these are the biggest numbers that are known to work.
+     * The longest title the client accepts in a boss bar, in characters with the color codes and line breaks. A longer one
+     * makes it leave the game ("too many characters, expected no more than 256"). The number of bytes does not matter.
      */
-    static final int MAX_BYTES = 411;
-    static final int MAX_CHARS = 246;
+    static final int MAX_CHARS = 256;
 
     static boolean tooLong(String text) {
-        return text.length() > MAX_CHARS || text.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES;
+        return text.length() > MAX_CHARS;
     }
 
     /** A name cut to the given width, with an ellipsis at the end when something was cut. */
@@ -351,17 +349,14 @@ public final class Layout {
             return text;
         }
         StringBuilder kept = new StringBuilder();
-        int bytes = 0;
         int i = 0;
         while (i < text.length()) {
             int codePoint = text.codePointAt(i);
-            int size = new String(Character.toChars(codePoint)).getBytes(StandardCharsets.UTF_8).length;
-            // room is kept for the ellipsis, three bytes and one character
-            if (bytes + size > MAX_BYTES - 3 || kept.length() + Character.charCount(codePoint) > MAX_CHARS - 1) {
+            // room is kept for the ellipsis
+            if (kept.length() + Character.charCount(codePoint) > MAX_CHARS - 1) {
                 break;
             }
             kept.appendCodePoint(codePoint);
-            bytes += size;
             i += Character.charCount(codePoint);
         }
         if (kept.length() > 0 && kept.charAt(kept.length() - 1) == '§') {
