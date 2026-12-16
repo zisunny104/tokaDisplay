@@ -126,3 +126,7 @@ status:
   once: "once"
   forever: "§bpermanent"
   remaining: "§a${0} §bs left"
+registration:
+  display:
+    description: "Show display service status; admins can view, remove and clear messages and manage MOTD and broadcasts"
+    usage: "/display [help|reload|list|unpin|clear|testbar|motd|broadcast]"

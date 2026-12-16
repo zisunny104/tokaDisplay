@@ -174,3 +174,7 @@ status:
   forever: "§b永久"
   # ${0} = 剩餘秒數
   remaining: "§b剩 §a${0} §b秒"
+registration:
+  display:
+    description: "查詢顯示服務狀態；管理員可查看、移除、清除訊息，並管理 MOTD 與廣播"
+    usage: "/display [help|reload|list|unpin|clear|testbar|motd|broadcast]"

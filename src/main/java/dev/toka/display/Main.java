@@ -64,25 +64,26 @@ public final class Main extends PluginBase implements Listener {
     public void onEnable(){
         saveDefaultConfig();
         messages=new Messages(getClass().getClassLoader(),getDataFolder().toPath(),getConfig().getString("language","zh-TW"),line->getLogger().warning(line));
+        registerCommand("display", "tokaDisplay.use", messages.text("registration.display.description"), messages.text("registration.display.usage"));
         suggest("display",
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"help"}), CommandParameter.newType("頁", true, CommandParamType.INT)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"reload"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newType("玩家", CommandParamType.TARGET)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newType("玩家", CommandParamType.TARGET), CommandParameter.newType("範圍", true, CommandParamType.INT)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newEnum("玩家", new String[]{"*"}), CommandParameter.newType("範圍", true, CommandParamType.INT)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"resync"}), CommandParameter.newEnum("玩家", new String[]{"*"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"list"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"list"}), CommandParameter.newType("玩家", true, CommandParamType.TARGET)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"unpin"}), CommandParameter.newType("玩家", CommandParamType.TARGET), CommandParameter.newType("訊息ID或編號", CommandParamType.STRING)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"unpin"}), CommandParameter.newEnum("玩家", new String[]{"*"}), CommandParameter.newType("訊息ID或編號", CommandParamType.STRING)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"clear"}), CommandParameter.newType("玩家", CommandParamType.TARGET)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"clear"}), CommandParameter.newEnum("玩家", new String[]{"*"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"testbar"}), CommandParameter.newEnum("顏色", Arrays.stream(BarColor.values()).map(c -> c.name().toLowerCase(Locale.ROOT)).toArray(String[]::new)), CommandParameter.newType("填充度", true, CommandParamType.FLOAT)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"motd", "broadcast"}), CommandParameter.newEnum("項目", new String[]{"list"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"motd", "broadcast"}), CommandParameter.newEnum("項目", new String[]{"add"}), CommandParameter.newType("文字", false, CommandParamType.RAWTEXT)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"motd", "broadcast"}), CommandParameter.newEnum("項目", new String[]{"set"}), CommandParameter.newType("ID", CommandParamType.INT), CommandParameter.newType("文字", false, CommandParamType.RAWTEXT)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"motd", "broadcast"}), CommandParameter.newEnum("項目", new String[]{"remove"}), CommandParameter.newType("ID", CommandParamType.INT)});
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"})), CommandParameter.newType("頁", true, CommandParamType.INT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"reload"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"resync"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"resync"})), CommandParameter.newType("玩家", CommandParamType.TARGET)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"resync"})), CommandParameter.newType("玩家", CommandParamType.TARGET), CommandParameter.newType("範圍", true, CommandParamType.INT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"resync"})), CommandParameter.newEnum("玩家", unique(new String[]{"*"})), CommandParameter.newType("範圍", true, CommandParamType.INT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"resync"})), CommandParameter.newEnum("玩家", unique(new String[]{"*"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"list"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"list"})), CommandParameter.newType("玩家", true, CommandParamType.TARGET)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"unpin"})), CommandParameter.newType("玩家", CommandParamType.TARGET), CommandParameter.newType("訊息ID或編號", CommandParamType.STRING)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"unpin"})), CommandParameter.newEnum("玩家", unique(new String[]{"*"})), CommandParameter.newType("訊息ID或編號", CommandParamType.STRING)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"clear"})), CommandParameter.newType("玩家", CommandParamType.TARGET)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"clear"})), CommandParameter.newEnum("玩家", unique(new String[]{"*"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"testbar"})), CommandParameter.newEnum("顏色", unique(Arrays.stream(BarColor.values()).map(c -> c.name().toLowerCase(Locale.ROOT)).toArray(String[]::new))), CommandParameter.newType("填充度", true, CommandParamType.FLOAT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"motd", "broadcast"})), CommandParameter.newEnum("項目", unique(new String[]{"list"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"motd", "broadcast"})), CommandParameter.newEnum("項目", unique(new String[]{"add"})), CommandParameter.newType("文字", false, CommandParamType.RAWTEXT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"motd", "broadcast"})), CommandParameter.newEnum("項目", unique(new String[]{"set"})), CommandParameter.newType("ID", CommandParamType.INT), CommandParameter.newType("文字", false, CommandParamType.RAWTEXT)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"motd", "broadcast"})), CommandParameter.newEnum("項目", unique(new String[]{"remove"})), CommandParameter.newType("ID", CommandParamType.INT)});
         try{announcements=new AnnouncementService(this);}catch(Exception error){throw new IllegalStateException(messages.text("log.storageOpenFailed"),error);}
         menu=new AnnouncementMenu(this,announcements);
         getServer().getPluginManager().registerEvents(menu.ui(),this);
@@ -648,5 +649,21 @@ public final class Main extends PluginBase implements Listener {
             default->sender.sendMessage(messages.text("msg.display.status",players.size())+"\n"+messages.text("cmd.display.usage"));
         }
         return true;
+    }
+
+    /** Commands are registered here, not in plugin.yml, so that their texts come from the language files. */
+    private void registerCommand(String name, String permission, String description, String usage, String... aliases) {
+        if (getCommand(name) != null) return;
+        var command = new cn.nukkit.command.PluginCommand<>(name, this);
+        command.setDescription(description);
+        command.setUsage(usage);
+        if (permission != null) command.setPermission(permission);
+        if (aliases.length > 0) command.setAliases(aliases);
+        getServer().getCommandMap().register(getDescription().getName(), command);
+    }
+
+    /** The client merges enums by name, so the name is made from the values. */
+    private static cn.nukkit.command.data.CommandEnum unique(String... values) {
+        return new cn.nukkit.command.data.CommandEnum("toka_" + String.join("_", values), values);
     }
 }
