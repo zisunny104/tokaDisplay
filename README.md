@@ -26,6 +26,8 @@
 | --- | --- | --- | --- |
 | `/display` | `/display` | 顯示服務狀態與用法；`/display help` 查看說明 | `tokaDisplay.admin` |
 | `/display list` | `/display list [玩家]` | 列出固定與單次訊息，不指定玩家則列出全部 | `tokaDisplay.admin` |
+| `/display reload` | `/display reload` | 重讀設定與語言 | `tokaDisplay.admin` |
+| `/display resync` | `/display resync [玩家或*] [範圍]` | 重送玩家的頂部條與側邊欄 | `tokaDisplay.admin` |
 | `/display unpin` | `/display unpin <玩家或*> <訊息id或編號>` | 移除指定訊息，`*` 代表所有玩家 | `tokaDisplay.admin` |
 | `/display clear` | `/display clear <玩家或*>` | 清除固定與單次訊息（基本資訊不受影響） | `tokaDisplay.admin` |
 | `/display testbar` | `/display testbar [顏色] [填充度]` | 在自己的血條顯示 10 秒測試，填充度 0–100 | `tokaDisplay.admin` |
@@ -137,6 +139,7 @@ Set `language: en-US` in `config.yml` for English in-game text.
 | Command | Purpose | Permission |
 |---|---|---|
 | `/display list [player]` | List messages | `tokaDisplay.admin` |
+| `/display reload`, `resync [player\|*]` | Reread settings; resend boss bar and sidebar | `tokaDisplay.admin` |
 | `/display unpin <player\|*> <id>`, `clear <player\|*>` | Remove messages | `tokaDisplay.admin` |
 | `/display testbar [color] [fill]` | Test the boss bar | `tokaDisplay.admin` |
 | `/display motd list\|add\|set\|remove` | Manage MOTD | `tokaDisplay.motd.manage` |
