@@ -22,7 +22,7 @@ help:
   head: "§6=== §f§ltokaDisplay 說明§r §6第 §a${0}§6/§a${1}§6 頁，/display help <頁> ==="
   display:
     - "§6=== §f§ltokaDisplay 說明§r §6==="
-    - "§e/display admin §7- §b管理員在遊戲內開公告視窗，後台顯示狀態與用法"
+    - "§e/display admin §7- §b開啟公告管理視窗"
     - "§e/display reload §7- §b重讀設定與語言（需要 tokaDisplay.admin）"
     - "§e/display help §7- §b顯示這份說明"
     - "§e/display list [玩家] §7- §b列出固定與單次訊息（不指定玩家就列出全部）"
@@ -177,7 +177,7 @@ status:
 registration:
   display:
     description: "查詢顯示服務狀態；管理員可查看、移除、清除訊息，並管理 MOTD 與廣播"
-    usage: "/display [help|reload|list|unpin|clear|testbar|motd|broadcast]"
+    usage: "/display [admin|status|help|reload|list|unpin|clear|testbar|motd|broadcast]"
 
 
 entry:
