@@ -24,7 +24,7 @@
 
 | 指令 | 用法 | 說明 | 權限 |
 | --- | --- | --- | --- |
-| `/display` | `/display` | 顯示服務狀態與用法；`/display help` 查看說明 | `tokaDisplay.admin` |
+| `/display` | `/display` | 顯示插件簡介與入口；`/display help` 查看說明 | `tokaDisplay.admin` |
 | `/display list` | `/display list [玩家]` | 列出固定與單次訊息，不指定玩家則列出全部 | `tokaDisplay.admin` |
 | `/display reload` | `/display reload` | 重讀設定與語言 | `tokaDisplay.admin` |
 | `/display resync` | `/display resync [玩家或*] [範圍]` | 重送玩家的頂部條與側邊欄 | `tokaDisplay.admin` |
@@ -168,3 +168,10 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 [GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
 
 [授權沿革與致謝](ACKNOWLEDGMENTS.md)
+
+
+## 指令入口
+
+`/display` 顯示插件簡介與可用入口，`/display help` 查看完整指令說明。
+`/display admin` 開啟管理視窗，需具備對應管理權限。
+後台使用文字指令；視窗需在遊戲內開啟。

@@ -13,7 +13,7 @@ help:
   head: "§6=== §f§ltokaDisplay help§r §6page §a${0}§6/§a${1}§6, /display help <page> ==="
   display:
     - "§6=== §f§ltokaDisplay help§r §6==="
-    - "§e/display §7- §bAdmins open the announcement window in game; the console shows status and usage"
+    - "§e/display admin §7- §bAdmins open the announcement window in game; the console shows status and usage"
     - "§e/display reload §7- §bRead settings and language again (needs tokaDisplay.admin)"
     - "§e/display help §7- §bShow this help"
     - "§e/display list [player] §7- §bList pinned and one-time messages (all players if none is given)"
@@ -130,3 +130,10 @@ registration:
   display:
     description: "Show display service status; admins can view, remove and clear messages and manage MOTD and broadcasts"
     usage: "/display [help|reload|list|unpin|clear|testbar|motd|broadcast]"
+
+
+entry:
+  description: 'Boss bars, messages, scoreboards, MOTD and broadcast announcements.'
+  help: '/display help View commands'
+  playerOnly: 'This command is only available in game.'
+  admin: '/display admin Open administration'

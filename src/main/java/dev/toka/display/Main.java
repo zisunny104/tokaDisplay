@@ -66,6 +66,7 @@ public final class Main extends PluginBase implements Listener {
         messages=new Messages(getClass().getClassLoader(),getDataFolder().toPath(),getConfig().getString("language","zh-TW"),line->getLogger().warning(line));
         registerCommand("display", "tokaDisplay.use", messages.text("registration.display.description"), messages.text("registration.display.usage"));
         suggest("display",
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"admin", "status"}))},
                 new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"})), CommandParameter.newType("頁", true, CommandParamType.INT)},
                 new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"reload"}))},
                 new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"resync"}))},
@@ -595,9 +596,21 @@ public final class Main extends PluginBase implements Listener {
         return List.of(player);
     }
     public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
-        if(args.length>0&&announcements.command(sender,args))return true;
+        if (args.length == 0) {
+            sender.sendMessage(messages.text("entry.description"));
+            sender.sendMessage(messages.text("entry.help"));
+            if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokaDisplay.motd.manage")||sender.hasPermission("tokaDisplay.broadcast.manage"))) sender.sendMessage(messages.text("entry.admin"));
+            return true;
+        }
+        if(args[0].equalsIgnoreCase("help")){helpPage(sender,args.length>1?args[1]:"");return true;}
+        if(announcements.command(sender,args))return true;
         // Whoever may manage the announcements can open their window, also from the city pass, without the admin permission
-        if(args.length==0&&sender instanceof Player self&&(self.hasPermission("tokaDisplay.motd.manage")||self.hasPermission("tokaDisplay.broadcast.manage"))){menu.open(self);return true;}
+        if(args[0].equalsIgnoreCase("admin")){
+            if(args.length!=1){sender.sendMessage(messages.text("entry.help"));return true;}
+            if(!sender.hasPermission("tokaDisplay.motd.manage")&&!sender.hasPermission("tokaDisplay.broadcast.manage")){sender.sendMessage(messages.text("err.noManagePermission"));return true;}
+            if(sender instanceof Player self)menu.open(self);else sender.sendMessage(messages.text("err.playerOnly"));
+            return true;
+        }
         if(!sender.hasPermission("tokaDisplay.admin"))return false;
         String sub=args.length==0?"":args[0].toLowerCase(Locale.ROOT);
         switch(sub){
@@ -642,11 +655,11 @@ public final class Main extends PluginBase implements Listener {
                 sender.sendMessage(messages.text("msg.display.resynced",list.size()));
             }
             case "reload"->{reloadSettings();sender.sendMessage(messages.text("msg.display.reloaded"));}
-            case ""->{
-                if(sender instanceof Player self)menu.open(self);
-                else sender.sendMessage(messages.text("msg.display.status",players.size())+"\n"+messages.text("cmd.display.usage"));
+            case "status"->{
+                if(args.length!=1){sender.sendMessage(messages.text("entry.help"));return true;}
+                sender.sendMessage(messages.text("msg.display.status",players.size()));
             }
-            default->sender.sendMessage(messages.text("msg.display.status",players.size())+"\n"+messages.text("cmd.display.usage"));
+            default->sender.sendMessage(messages.text("entry.help"));
         }
         return true;
     }
