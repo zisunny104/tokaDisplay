@@ -140,7 +140,7 @@ public final class Main extends PluginBase implements Listener {
             try{for(Long id:new ArrayList<>(player.getDummyBossBars().keySet()))player.removeBossBar(id);}catch(RuntimeException|LinkageError ignored){}
             sweep(player);
             wideSweep(player);
-            getLogger().info("purge "+player.getName()+": boss bars "+Math.max(1,cn.nukkit.entity.Entity.entityCount-2048)+".."+cn.nukkit.entity.Entity.entityCount+" hidden, objectives last 2048 removed");
+            getLogger().info("purge "+player.getName()+": leftovers swept");
         }
     }
     private static final int WIDE_RANGE=200_000,WIDE_BATCH=2_000;
