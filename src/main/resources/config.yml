@@ -1,4 +1,4 @@
-# 語系（顯示文字的語言）。目前提供 zh-TW（繁體中文）；伺服器擁有者可在 lang 資料夾放同名檔覆蓋個別文字。
+# 語系（顯示文字的語言）。可用 zh-TW（繁體中文）或 en-US；伺服器擁有者可在 lang 資料夾放同名檔覆蓋個別文字。
 language: zh-TW
 
 # 畫面更新間隔（tick）。
@@ -9,7 +9,7 @@ max-sources: 32
 # 公告（MOTD 與廣播）資料的儲存方式：sqlite、json 或 yaml，由共用的 tokaStorage 提供。
 storage:
   backend: sqlite
-# 公告發布開關。若舊的 MOTD／廣播仍運行，會暫停發布避免重複。
+# 公告發布開關。
 announcements:
   enabled: true
   # MOTD 輪播的間隔（秒）。
@@ -44,10 +44,10 @@ sidebar:
     - ping
     - area
 
-# 血條的預設顏色。遊戲只有 7 種血條顏色：pink、blue、red、green、yellow、purple、white。
+# 血條的預設顏色。可用 8 種顏色：pink、blue、red、green、yellow、purple、white、rebecca_purple（深紫）。
 default-color: white
 
-# 顏色別名：左邊是別名，右邊是上面 7 種顏色之一。其他插件送訊息時可以直接用別名，
+# 顏色別名：左邊是別名，右邊是上面 8 種顏色之一。其他插件送訊息時可以直接用別名，
 # 之後想換顏色，只要改這裡，不用改插件。沒填顏色時使用上面的預設顏色。
 colors:
   cooldown: red
@@ -79,8 +79,6 @@ messages:
   # 管理員也可以用 /display list 查看、/display unpin 移除、/display clear 清除。
   pinned-max-seconds: 0
 
-# 玩家名稱標籤（聊天、加入離開訊息使用）。${name} 是玩家名稱，${mode} 是遊戲模式顏色，
-# 其他 ${id} 是其他插件登錄的片段（例如 title、affiliation、prefix）；沒有插件提供就是空白。
 # 頂部的基本資訊（線上人數、時間、名牌）。format 可用 ${online}、${time}、${light}、${nametag}。
 # 時間用 24 小時制、補零，數字畫成圈圈數字；time-format 是 java.time 的樣式。
 baseline:
@@ -97,6 +95,8 @@ light:
   here: "§a⧯§r"
   away: "§c⧯§r"
 
+# 玩家名稱標籤（聊天、加入離開訊息使用）。${name} 是玩家名稱，${mode} 是遊戲模式顏色，
+# 其他 ${id} 是其他插件登錄的片段（例如 title、affiliation、prefix）；沒有插件提供就是空白。
 nametag:
   format: "${prefix}§r${affiliation}§r${mode}[${title}${mode}${name}${mode}]"
   mode-colors:

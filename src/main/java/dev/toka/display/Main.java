@@ -143,16 +143,13 @@ public final class Main extends PluginBase implements Listener {
             getLogger().info("purge "+player.getName()+": boss bars "+Math.max(1,cn.nukkit.entity.Entity.entityCount-2048)+".."+cn.nukkit.entity.Entity.entityCount+" hidden, objectives last 2048 removed");
         }
     }
-    /**
-     * An earlier instance that did not write down what it sent is found by the core's counters: boss bars take their
-     * ids from the entity counter and objectives from the scoreboard counter, both only grow. Hiding a boss bar id that is no bar does
-     * nothing, so the last 2048 of each are hidden; entities themselves are never removed by guess.
-     */
     private static final int WIDE_RANGE=200_000,WIDE_BATCH=2_000;
     private void wideSweep(Player player){wideSweep(player,WIDE_RANGE);}
     /**
-     * Hides boss bar ids from (counter - range) to the counter, a batch each tick so the network is not flooded, and removes the
-     * last objectives of the scoreboard counter. Every step is written to the console, so what was sent can be read afterwards.
+     * Takes away what an earlier instance sent without writing it down, found by the core's counters: boss bars take their ids from
+     * the entity counter and objectives from the scoreboard counter, both only grow. The last {@code range} of each (at least 2048
+     * objectives) are hidden or removed, a batch each tick so the network is not flooded. Hiding an id that is no boss bar does
+     * nothing; entities themselves are never removed by guess. Every step is written to the console, so what was sent can be read afterwards.
      */
     private void wideSweep(Player player,int range){
         long top=cn.nukkit.entity.Entity.entityCount,from=Math.max(1,top-range);
@@ -355,7 +352,6 @@ public final class Main extends PluginBase implements Listener {
         if(!instance.getServer().isPrimaryThread())throw new IllegalStateException("Display API requires server thread");
         return instance;
     }
-    /** Whether the base information at the top is made here (online count, time, name tag); false leaves it to whoever sends it. */
     /** The saved broadcasts in order, one line each, for plugins that show them elsewhere. */
     public static List<String> broadcasts(){
         if(!ready()||service().announcements==null)return List.of();
@@ -363,6 +359,7 @@ public final class Main extends PluginBase implements Listener {
         for(var row:service().announcements.rows("broadcast"))texts.add(AnnouncementService.oneLine(row.getAsJsonObject().get("text").getAsString()));
         return List.copyOf(texts);
     }
+    /** Whether the base information at the top is made here (online count, time, name tag); false leaves it to whoever sends it. */
     public static boolean baselineActive(){return ready()&&instance.getConfig().getBoolean("baseline.enabled",true);}
     private static final String[] CIRCLED={"⓪","①","②","③","④","⑤","⑥","⑦","⑧","⑨"};
     /** The clock, 24 hours with zero padding, its digits drawn as circled numbers. */
@@ -384,7 +381,7 @@ public final class Main extends PluginBase implements Listener {
             try{
                 String text=format.replace("${online}",online).replace("${time}",time).replace("${light}",composeLight(player))
                     .replace("${nametag}",composeNameTag(player.getUniqueId(),player.getName(),player));
-                state(player).layout.base(text,new BarEffect(fill,modeColorOf(player)),life,System.nanoTime());
+                state(player).layout.base(text,new BarEffect(fill,settings.defaultColor()),life,System.nanoTime());
                 // the tag above the head is the same light and name as at the top; set only when it changed, because every set is sent to nearby players
                 if(getConfig().getBoolean("baseline.overhead",true)){
                     String over=composeLight(player)+composeNameTag(player.getUniqueId(),player.getName(),player);
@@ -395,7 +392,6 @@ public final class Main extends PluginBase implements Listener {
             }
         }
     }
-    private BarColor modeColorOf(Player player){return settings.defaultColor();}
     private State state(Player player){
         Objects.requireNonNull(player);
         return players.computeIfAbsent(player,p->new State(limit,settings));
@@ -572,7 +568,6 @@ public final class Main extends PluginBase implements Listener {
         Main main=service();State state=main.players.get(Objects.requireNonNull(player));
         if(state!=null)state.layout.clearMessages();
     }
-    /** The commands only use the methods above, so that what an admin can do is what a plugin can do. */
     /** Chat help in pages: the title line of the file is replaced by a header with the page numbers. */
     private void helpPage(CommandSender sender,String requested){
         var lines=messages.lines("help.display");var body=lines.subList(1,lines.size());
@@ -612,7 +607,7 @@ public final class Main extends PluginBase implements Listener {
             return true;
         }
         if(!sender.hasPermission("tokaDisplay.admin"))return false;
-        String sub=args.length==0?"":args[0].toLowerCase(Locale.ROOT);
+        String sub=args[0].toLowerCase(Locale.ROOT);
         switch(sub){
             case "testbar"->{
                 if(!(sender instanceof Player self)){sender.sendMessage(messages.text("err.playerOnly"));return true;}
@@ -646,7 +641,6 @@ public final class Main extends PluginBase implements Listener {
                 int cleared=0;for(Player player:targets(sender,args[1])){clearMessages(player);cleared++;}
                 sender.sendMessage(messages.text("msg.display.cleared",cleared));
             }
-            case "help"->helpPage(sender,args.length>1?args[1]:"");
             case "resync"->{
                 List<Player> list=args.length<2||"*".equals(args[1])?new ArrayList<>(getServer().getOnlinePlayers().values()):targets(sender,args[1]);
                 int range=WIDE_RANGE;

@@ -183,5 +183,4 @@ registration:
 entry:
   description: '血條、訊息、側邊記分板、MOTD 與廣播公告顯示服務。'
   help: '/display help 查看指令說明'
-  playerOnly: '只能在遊戲內使用。'
   admin: '/display admin 開啟管理視窗'

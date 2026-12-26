@@ -135,5 +135,4 @@ registration:
 entry:
   description: 'Boss bars, messages, scoreboards, MOTD and broadcast announcements.'
   help: '/display help View commands'
-  playerOnly: 'This command is only available in game.'
   admin: '/display admin Open administration'
